@@ -102,7 +102,7 @@ test.describe('Puzzle-A-Day', () => {
     const before = await top();
     await day.hover();
     await expect(page.getByText(/^Monday, July 6: /)).toBeVisible();
-    expect(await top()).toBe(before);
+    expect(await top()).toBeCloseTo(before, 1); // browsers round differently
     await day.click();
     await expect(page).toHaveURL(/#2026-07-06$/);
     await expect(page.getByRole('group', { name: /^Board with Jul, 6, Mon/ })).toBeVisible();
