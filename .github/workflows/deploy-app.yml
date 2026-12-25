@@ -5,10 +5,12 @@ on:
       - main
     paths:
       - 'docs/project/**'
+      - '**.py'
+      - 'puzzle-a-day.ini'
       - '.github/workflows/deploy-app.yml'
   workflow_dispatch: {}
 
-# Both deploy workflows push to gh-pages, so only one runs at a time.
+# Two deploys must not push to gh-pages at the same time.
 concurrency:
   group: gh-pages-deploy
 
@@ -73,5 +75,4 @@ jobs:
           github_token: ${{ secrets.GITHUB_TOKEN }}
           publish_dir: ./docs/project/dist
           publish_branch: gh-pages
-          force_orphan: false
-          keep_files: true  # Keep data files when deploying app
+          force_orphan: true

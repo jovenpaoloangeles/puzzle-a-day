@@ -1,212 +1,66 @@
 # Puzzle-A-Day Solutions
 
-A web application that displays daily puzzle solutions for the "Puzzle-A-Day" board game. This project features a decoupled architecture that separates the React application from the puzzle data, optimizing deployment efficiency and client-side performance.
+A helper for the "Puzzle-A-Day" calendar puzzle: cover the board with ten pieces so that only today's month, day and weekday stay open. It runs at https://jovenpaoloangeles.github.io/puzzle-a-day/.
 
-## 🎯 Features
+## Features
 
-- **Pre-computed Solutions**: Puzzle solutions for 2026 (from January 30) and 2027 are pre-generated using Python
-- **Interactive UI**: React + TypeScript + Vite + Tailwind CSS
-- **Three Solution Modes**:
-  - Rough Side Only (set1, no reflections)
-  - With Reflections (set1, with reflections)
-  - Smooth Side Only (set2, no reflections)
-- **Date Selection**: Navigate to any date in those years
-- **Efficient Data Loading**: Single consolidated JSON file for the entire year
+- **Hints**: show one piece at a time, or tap the piece you are stuck on. The solution stays hidden until you ask.
+- **Three ways to play**: rough side up, smooth side up, or either side
+- **Every date**: any day from 1900 on, with a link to each one, such as `#2026-12-25`
+- **All solutions**: the exact count for the day, and up to 200 solutions to look through
+- Works on phones, in light and dark mode
 
-## 🏗️ Architecture
+## How it works
 
-### Decoupled Data Pipeline
+The app (`docs/project/`, React + TypeScript + Vite + Tailwind CSS) solves the chosen date in the browser, in a web worker. There is no puzzle data to generate or deploy.
 
-This project implements a **decoupled data architecture** that separates application code from puzzle data:
+| File | Purpose |
+|------|---------|
+| `docs/project/src/solver/puzzle.ts` | The board and the pieces |
+| `docs/project/src/solver/solver.ts` | Finds every solution for a date |
+| `docs/project/src/App.tsx` | The page |
 
-```
-┌─────────────────────┐     ┌─────────────────────┐
-│  React Application  │     │   Puzzle Data       │
-│  (Code Changes)     │     │   (Weekly Updates)  │
-└──────────┬──────────┘     └──────────┬──────────┘
-           │                            │
-           ▼                            ▼
-    ┌──────────────┐          ┌──────────────┐
-    │ deploy-app   │          │ update-data  │
-    │   workflow   │          │   workflow   │
-    └──────┬───────┘          └──────┬───────┘
-           │                         │
-           └─────────┬───────────────┘
-                     ▼
-            ┌─────────────────┐
-            │   GitHub Pages  │
-            │  (gh-pages)     │
-            └─────────────────┘
-```
+The Python solver is separate, and the app does not use it. It has its own copy of the board and pieces in `puzzle-a-day.ini`; tests on both sides check the same solution counts.
 
-### Key Components
+## Development
 
-#### 1. **Data Generation** (`generate_consolidated_json.py`)
-- Generates a single `puzzles_2025.json` file containing all dates
-- Structure: `{ "2025-01-01": {...}, "2025-01-02": {...}, ... }`
-- Each date includes main solution and three solution panels
+You need Node.js 22.
 
-#### 2. **React App** (`docs/project/`)
-- **Context Provider** (`PuzzleDataContext.tsx`): Loads consolidated JSON once on app load
-- **Single Network Request**: All data fetched in one request and cached in memory
-- **Fast Date Switching**: No additional network requests when changing dates
-
-#### 3. **GitHub Actions Workflows**
-
-**Deploy App** (`.github/workflows/deploy-app.yml`)
-- Triggers: Push to `main` with changes in `docs/project/`
-- Deploys React application to GitHub Pages
-- Runs only when code changes
-
-**Update Data** (`.github/workflows/update-data.yml`)
-- Triggers: Weekly schedule (Sunday 2 AM UTC) or manual
-- Generates consolidated puzzle data
-- Deploys data file to GitHub Pages
-- Runs independently of application deployment
-
-## 📦 Installation & Setup
-
-### Prerequisites
-- Python 3.x
-- Node.js 18+
-- `uv` (Python package manager)
-
-### Local Development
-
-1. **Clone the repository**
-   ```bash
-   git clone https://github.com/yourusername/puzzle-a-day-solutions.git
-   cd puzzle-a-day-solutions
-   ```
-
-2. **Set up Python environment**
-   ```powershell
-   uv venv
-   uv pip install -r requirements.txt
-   ```
-
-3. **Generate puzzle data**
-   ```powershell
-   uv run python generate_consolidated_json.py --year 2025 --output docs/project/public/data/puzzles_2025.json
-   ```
-
-4. **Install Node dependencies**
-   ```powershell
-   cd docs/project
-   npm install
-   ```
-
-5. **Run development server**
-   ```powershell
-   npm run dev
-   ```
-
-6. **Open browser**
-   Navigate to `http://localhost:5173`
-
-## 🚀 Deployment
-
-### Automatic Deployment
-
-- **Application**: Automatically deploys when you push code changes to `docs/project/`
-- **Data**: Automatically updates weekly via scheduled workflow
-
-### Manual Deployment
-
-**Deploy App**:
 ```bash
-# Trigger via GitHub Actions UI
-# Or push code changes to main branch
-```
-
-**Update Data**:
-```bash
-# Trigger via GitHub Actions UI
-# Or use the workflow_dispatch option
-```
-
-## 📊 Benefits of This Architecture
-
-| Metric | Before | After | Improvement |
-|--------|--------|-------|-------------|
-| **Daily CI runs** | Full rebuild | None (unless code changes) | ~95% reduction |
-| **Network requests** | 1 per date | 1 per session | ~99% reduction |
-| **Data files** | 257 files × ~14KB | 1 file × ~3.5MB | Consolidation |
-| **Cache efficiency** | Per-date cache | Year-long cache | Significant |
-| **Git commits** | Daily | Weekly | ~96% reduction |
-
-## 🛠️ Development
-
-### Project Structure
-
-```
-puzzle-a-day-solutions/
-├── .github/
-│   └── workflows/
-│       ├── deploy-app.yml      # React app deployment
-│       └── update-data.yml     # Data generation & deployment
-├── docs/
-│   └── project/                # React application
-│       ├── public/
-│       │   └── data/
-│       │       └── puzzles_2025.json  # Consolidated data
-│       └── src/
-│           ├── components/
-│           ├── contexts/
-│           │   └── PuzzleDataContext.tsx
-│           ├── App.tsx
-│           └── main.tsx
-├── generate_consolidated_json.py  # New: Consolidated generator
-├── generate_year_json.py          # Legacy: Individual files
-├── puzzle-a-day.py                # Core puzzle solver
-├── pentomino.py                   # Pentomino logic
-└── requirements.txt               # Python dependencies
-```
-
-### Adding New Years
-
-To add support for a new year (e.g., 2028). Every year needs its own data, because the weekday is part of the puzzle:
-
-1. Generate the data:
-   ```powershell
-   uv run python generate_consolidated_json_ultra_fast.py --year 2028 --max-display 5 --output docs/project/public/data/puzzles_2028.json
-   ```
-
-2. Add the year to `YEARS` in `docs/project/src/utils/years.ts`:
-   ```ts
-   export const YEARS = [2028, 2027, 2026];
-   ```
-
-## 🧪 Testing
-
-### Test Data Generation
-```powershell
-# Generate test data for a specific year
-uv run python generate_consolidated_json.py --year 2025 --output test_puzzles.json
-```
-
-### Test React App Locally
-```powershell
 cd docs/project
+npm ci
 npm run dev
 ```
 
-### Build for Production
-```powershell
-cd docs/project
+Then open http://localhost:5173/puzzle-a-day/.
+
+Checks:
+
+```bash
+npm run lint
+npx vitest run
+npx playwright test   # first time: npx playwright install
 npm run build
 ```
 
-## 📝 License
+## Python solver
 
-Copyright information and license details from the original puzzle solver.
+You need Python 3.9 or newer and [`uv`](https://docs.astral.sh/uv/).
 
-## 🙏 Credits
+```bash
+uv venv
+uv pip install -r requirements.txt pytest
 
-- Original puzzle solver by Michael Shepanski
-- Puzzle design by DragonFjord: https://www.dragonfjord.com/product/a-puzzle-a-day/
+# Print every solution for a date
+uv run python puzzle-a-day.py --date 2026-12-25 --set set1 --no-reflections
 
-## 🔗 Links
+# Write a year of solutions to a JSON file
+uv run python generate_consolidated_json_ultra_fast.py --year 2027 --max-display 5 --output puzzles_2027.json
 
-- **Live Demo**: [Your GitHub Pages URL]
-- **Repository**: [Your GitHub Repository URL]
+# Tests
+uv run python -m pytest tests/
+```
+
+## Deployment
+
+`.github/workflows/deploy-app.yml` runs all the tests on each push to `main` that changes the app or the Python solver. If they pass, it builds the app and deploys it to GitHub Pages (the `gh-pages` branch).

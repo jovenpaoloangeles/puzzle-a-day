@@ -1,3 +1,65 @@
 @tailwind base;
 @tailwind components;
 @tailwind utilities;
+
+@layer base {
+  :root {
+    color-scheme: light dark;
+    --page: #ffffff;
+    --ink: #2b1d14;
+    --soft: #6d584a;
+    --line: #d9c7b7;
+    --fill: #f6ece2;
+  }
+
+  @media (prefers-color-scheme: dark) {
+    :root {
+      --page: #1c1613;
+      --ink: #f7ebdf;
+      --soft: #c9b3a1;
+      --line: #57463a;
+      --fill: #30251e;
+    }
+  }
+
+  body {
+    @apply bg-page font-sans text-ink;
+  }
+
+  :focus-visible {
+    outline: 3px solid #2f7de1;
+    outline-offset: 2px;
+  }
+
+  svg text {
+    text-anchor: middle;
+    dominant-baseline: central;
+  }
+}
+
+@layer components {
+  .btn {
+    @apply min-h-11 cursor-pointer rounded-[10px] border border-line bg-page px-3.5 hover:bg-fill disabled:cursor-default disabled:opacity-45;
+  }
+
+  .btn-main {
+    @apply border-ink bg-ink font-medium text-page hover:bg-ink hover:opacity-90;
+  }
+
+  .piece-in {
+    animation: piece-in 0.35s ease-out;
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .piece-in {
+      animation: none;
+    }
+  }
+}
+
+@keyframes piece-in {
+  from {
+    opacity: 0;
+    transform: translateY(-3px);
+  }
+}
