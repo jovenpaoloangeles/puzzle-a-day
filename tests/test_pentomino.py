@@ -16,6 +16,15 @@ def test_shape_from_str():
     shape3 = Shape.fromstr(shapestr_with_empty_row, "SQ3")
     assert len(shape3.shape) == 2 # Trimmed last row
 
+def test_trim_all_sides():
+    shape = Shape.fromstr("⬛⬛⬛\n⬛🟥⬛\n⬛🟥🟥", "L")
+    assert [list(row) for row in shape.shape] == [['🟥', '⬛'], ['🟥', '🟥']]
+
+def test_padding_does_not_change_rotations():
+    # An S piece has two rotations, however it is padded
+    shape = Shape.fromstr("⬛⬛🟧🟧\n⬛⬛🟧⬛\n⬛🟧🟧⬛", "S")
+    assert len(list(shape.rotations())) == 2
+
 def test_shape_rotations():
     # Symmetric shape (square)
     square = Shape.fromstr("🟦🟦\n🟦🟦", "sq")

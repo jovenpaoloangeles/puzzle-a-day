@@ -109,6 +109,12 @@ def process_date_optimized(date, board, set1, set2, max_display=10):
     return date_str, data
 
 
+def dates_in_year(year):
+    """ Every date of the year. The output file is overwritten, so a partial range would drop days. """
+    first = datetime.date(year, 1, 1)
+    return [first + datetime.timedelta(days=i) for i in range((datetime.date(year + 1, 1, 1) - first).days)]
+
+
 def main(year, output_file, num_processes=None, max_display=5):
     """
     Generate consolidated JSON file for the entire year using optimized multiprocessing.
@@ -140,26 +146,12 @@ def main(year, output_file, num_processes=None, max_display=5):
     if num_processes is None:
         num_processes = max(1, cpu_count() - 1)
     
-    # Start from today if year matches current year and today is within the year, else from Jan 1
-    today = datetime.date.today()
-    if year == today.year and today <= datetime.date(year, 12, 31):
-        start_date = today
-    else:
-        start_date = datetime.date(year, 1, 1)
-    
-    end_date = datetime.date(year, 12, 31)
-    
-    # Generate list of all dates to process
-    dates = []
-    date = start_date
-    while date <= end_date:
-        dates.append(date)
-        date += datetime.timedelta(days=1)
+    dates = dates_in_year(year)
     
     print(f"🚀 ULTRA-FAST Puzzle Data Generator")
     print(f"=" * 60)
     print(f"Year: {year}")
-    print(f"Date range: {start_date} to {end_date}")
+    print(f"Date range: {dates[0]} to {dates[-1]}")
     print(f"Total dates: {len(dates)}")
     print(f"Parallel processes: {num_processes} (CPU cores: {cpu_count()})")
     print(f"Max display per panel: {max_display}")

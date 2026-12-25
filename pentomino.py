@@ -101,7 +101,9 @@ class Shape:
                 yield rotation
     
     def trim(self):
-        """ Trim empty space around the shape. """
+        """ Trim empty space on all four sides of the shape. Any space left over makes
+            the solver miss placements along the board's edges and count others twice.
+        """
         trimming = True
         while trimming:
             trimming = False
@@ -110,6 +112,12 @@ class Shape:
                 trimming = True
             if all(x == Shape.EMPTY for x in self.shape[-1]):
                 self.shape = self.shape[:-1]
+                trimming = True
+            if all(row[0] == Shape.EMPTY for row in self.shape):
+                self.shape = [row[1:] for row in self.shape]
+                trimming = True
+            if all(x == Shape.EMPTY for x in self.shape[0]):
+                self.shape = self.shape[1:]
                 trimming = True
     
     def update(self, other, r, c):

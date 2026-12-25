@@ -3,7 +3,7 @@ import os
 import json
 import datetime
 import configparser
-from generate_consolidated_json_ultra_fast import process_date_optimized, main
+from generate_consolidated_json_ultra_fast import dates_in_year, find_all_solutions, process_date_optimized
 
 def test_process_date_optimized():
     # Setup minimal config
@@ -28,19 +28,26 @@ def test_process_date_optimized():
         assert 'solutions' in panel
         assert len(panel['solutions']) <= 2
 
-def test_generator_main_integration(tmp_path):
-    output_file = tmp_path / "test_puzzles.json"
-    # We can't easily limit the date range in main() without modifying it,
-    # as it defaults to today -> Dec 31 or Jan 1 -> Dec 31.
-    # However, for 2026, it starts from Jan 30 (today).
-    # Running it for 1 day would be fast.
-    
-    # To test main without generating a whole year, we'd need to mock datetime.date.today()
-    # or just let it run if it's quick. 
-    # Since today is Jan 30, it will generate ~336 days. That's too much for a quick test.
-    
-    # Let's skip the full main run in unit tests or use a mock.
-    pass
+@pytest.mark.parametrize('date, piece_set, total', [
+    # Counts confirmed by the separate solver in docs/project/src/solver
+    (datetime.date(2026, 12, 25), 'set1', 25),
+    (datetime.date(2026, 7, 6), 'set2', 4),
+    (datetime.date(2026, 12, 21), 'set2', 0),
+])
+def test_solution_counts(date, piece_set, total):
+    config = configparser.ConfigParser()
+    config.read('puzzle-a-day.ini', encoding='utf-8')
+    puzzle = config['guanglu']
+    solutions, count = find_all_solutions(puzzle['board'], puzzle[piece_set], date, no_reflections=True)
+    assert count == total
+
+def test_dates_cover_the_whole_year():
+    # Also for the current year, whose past days must not be dropped
+    for year, days in ((datetime.date.today().year, None), (2027, 365), (2028, 366)):
+        dates = dates_in_year(year)
+        assert dates[0] == datetime.date(year, 1, 1)
+        assert dates[-1] == datetime.date(year, 12, 31)
+        assert days is None or len(dates) == days
 
 def test_json_schema_validity():
     # Verify the structure of a solution dictionary
