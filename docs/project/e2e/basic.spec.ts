@@ -97,6 +97,12 @@ test.describe('Puzzle-A-Day', () => {
     await expect(day).toBeVisible();
     expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(360);
     await expect(day).not.toHaveCSS('background-color', 'rgba(0, 0, 0, 0)');
+    // The text about the day that is pointed at must not move the days.
+    const top = () => day.evaluate((element) => element.getBoundingClientRect().top + window.scrollY);
+    const before = await top();
+    await day.hover();
+    await expect(page.getByText(/^Monday, July 6: /)).toBeVisible();
+    expect(await top()).toBe(before);
     await day.click();
     await expect(page).toHaveURL(/#2026-07-06$/);
     await expect(page.getByRole('group', { name: /^Board with Jul, 6, Mon/ })).toBeVisible();

@@ -90,7 +90,8 @@ export default function CalendarView({ date, side, sidePicker, solves, onPick }:
         </ul>
       </div>
 
-      <p className="min-h-6 text-soft">{pointed ? about(pointed) : 'Fewer solutions make a harder day. Choose a day to open it.'}</p>
+      {/* Room for two lines on a phone. Otherwise the days would move while one is being tapped. */}
+      <p className="min-h-12 text-soft sm:min-h-6">{pointed ? about(pointed) : 'Fewer solutions make a harder day. Choose a day to open it.'}</p>
 
       <div className="grid gap-x-8 gap-y-7 sm:grid-cols-2 lg:grid-cols-3">
         {Array.from({ length: 12 }, (_, month) => {
