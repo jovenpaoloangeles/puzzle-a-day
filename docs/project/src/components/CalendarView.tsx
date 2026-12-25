@@ -109,8 +109,8 @@ export default function CalendarView({ date, side, sidePicker, solves, onPick }:
                       key={iso}
                       type="button"
                       style={day.getDate() === 1 ? { gridColumnStart: day.getDay() + 1 } : undefined}
-                      className={`relative aspect-square rounded ${count ? `level-${levelOf(count, limits)}` : 'level-none'} ${
-                        iso === chosen ? 'z-[1] ring-2 ring-ink ring-offset-2 ring-offset-page' : ''} ${iso === today ? 'font-bold underline' : ''}`}
+                      className={`relative aspect-square rounded text-base font-medium ${count ? `level-${levelOf(count, limits)}` : 'level-none'} ${
+                        iso === chosen ? 'z-[1] ring-2 ring-ink ring-offset-2 ring-offset-page' : ''} ${iso === today ? '!font-bold underline' : ''}`}
                       aria-label={`${about(day)}${isSolved ? ', solved' : ''}`}
                       aria-current={iso === today ? 'date' : undefined}
                       onClick={() => onPick(day)}
