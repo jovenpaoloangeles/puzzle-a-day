@@ -1,10 +1,11 @@
 import type { Side } from '../solver/puzzle';
+import Segments from './Segments';
 
-const OPTIONS: { side: Side; label: string }[] = [
-  { side: 'rough', label: 'Rough side' },
-  { side: 'either', label: 'Either side' },
-  { side: 'smooth', label: 'Smooth side' },
-];
+const OPTIONS = [
+  { value: 'rough', label: 'Rough side' },
+  { value: 'either', label: 'Either side' },
+  { value: 'smooth', label: 'Smooth side' },
+] as const;
 
 interface SidePickerProps {
   side: Side;
@@ -13,18 +14,9 @@ interface SidePickerProps {
 
 export default function SidePicker({ side, onChange }: SidePickerProps) {
   return (
-    <div role="group" aria-labelledby="side-title" className="grid grid-cols-3 rounded-xl bg-fill p-1">
-      {OPTIONS.map((option) => (
-        <button
-          key={option.side}
-          type="button"
-          aria-pressed={side === option.side}
-          className={`min-h-11 rounded-lg px-1 ${side === option.side ? 'bg-ink font-medium text-page' : ''}`}
-          onClick={() => onChange(option.side)}
-        >
-          {option.label}
-        </button>
-      ))}
-    </div>
+    <section>
+      <h2 id="side-title" className="mb-2 text-lg font-bold">Which way up are your pieces?</h2>
+      <Segments labelledBy="side-title" options={OPTIONS} value={side} onChange={onChange} />
+    </section>
   );
 }

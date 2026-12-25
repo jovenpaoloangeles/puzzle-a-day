@@ -39,6 +39,9 @@ export const PIECES: Piece[] = [
   piece('J', '#19b5b5', DARK, '##/##/.#'),
 ];
 
+/** Hints start with the long pieces, which are the hardest to fit in late. */
+export const HINT_ORDER = [8, 0, 5, 1, 2, 3, 4, 7, 9, 6];
+
 /** Every square of the board in reading order: 12 months, 31 days, then Sunday to Saturday. */
 export const SQUARES: Point[] = [];
 for (let y = 0; y < 8; y++) {

@@ -1,37 +1,37 @@
 import { useEffect, useState } from 'react';
-import { openSquares, type Side } from '../solver/puzzle';
-import type { Result } from '../solver/solver';
-import type { SolveRequest } from '../solver/worker';
+import type { SolveReply, SolveRequest } from '../solver/worker';
 
-// The year does not matter, only the month, day and weekday.
-const cache = new Map<string, Result>();
+// By the request. The year is not in it, because only the month, day and weekday matter.
+const cache = new Map<string, SolveReply>();
+const MAX_CACHED = 50;
 
 export interface Solutions {
   /** Null while the solver runs, and after it failed. */
-  result: Result | null;
+  result: SolveReply | null;
   failed: boolean;
 }
 
-/** Solves a date in a web worker, so that the page stays responsive. */
-export function useSolutions(date: Date, side: Side): Solutions {
-  const open = openSquares(date).join();
-  const key = `${side} ${open}`;
+/** Runs the solver in a web worker, so that the page stays responsive. Does nothing while the request is null. */
+export function useSolutions(request: SolveRequest | null): Solutions {
+  const key = request && JSON.stringify(request);
   const [done, setDone] = useState<{ key: string; failed: boolean } | null>(null);
 
   useEffect(() => {
-    if (cache.has(key)) return;
+    if (!key || cache.has(key)) return;
     const worker = new Worker(new URL('../solver/worker.ts', import.meta.url), { type: 'module' });
-    worker.onmessage = ({ data }: MessageEvent<Result>) => {
+    worker.onmessage = ({ data }: MessageEvent<SolveReply>) => {
+      const [oldest] = cache.keys();
+      if (cache.size >= MAX_CACHED) cache.delete(oldest);
       cache.set(key, data);
       setDone({ key, failed: false });
       worker.terminate();
     };
     worker.onerror = () => setDone({ key, failed: true });
-    worker.postMessage({ open: open.split(',').map(Number), side } satisfies SolveRequest);
-    // Drops the work for a date that the user has already left.
+    worker.postMessage(JSON.parse(key));
+    // Drops the work for a request that the user has already moved on from.
     return () => worker.terminate();
-  }, [key, open, side]);
+  }, [key]);
 
-  const result = cache.get(key) ?? null;
+  const result = (key && cache.get(key)) || null;
   return { result, failed: !result && done?.key === key && done.failed };
 }

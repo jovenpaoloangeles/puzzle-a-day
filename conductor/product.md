@@ -12,6 +12,9 @@ A web application that displays daily puzzle solutions for the "Puzzle-A-Day" bo
 
 ## Core Features
 - **Hints**: Show the solution one piece at a time, or only a chosen piece.
+- **Play mode**: Drag, turn and flip the pieces on screen, with a clock and a daily streak.
+- **Continue from my board**: Place the pieces already on the physical board and see whether it can still be finished.
+- **Difficulty Calendar**: A year of days, coloured by the number of solutions.
 - **Daily Solutions**: Navigate to any date to see its solutions.
 - **Interactive UI**:
     - **Date Picker**: Intuitive calendar navigation for quick date selection.
@@ -20,5 +23,4 @@ A web application that displays daily puzzle solutions for the "Puzzle-A-Day" bo
     - **Deep Linking**: Shareable URLs that link directly to a specific date's solution.
 
 ## Roadmap & Future Vision
-- **Continue from my board**: Place the pieces already on the physical board and get the next move.
-- **Play mode**: Drag, turn and flip the pieces on screen.
+- **Offline use**: Make the app installable on a phone.

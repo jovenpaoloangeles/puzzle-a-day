@@ -26,7 +26,7 @@ interface Candidate extends Placement {
   high: number;
 }
 
-const HALF = 25;
+export const HALF = 25;
 const indexOf = new Map(SQUARES.map(([x, y], i) => [y * 7 + x, i]));
 
 const bits = (squares: readonly number[]): [low: number, high: number] => {
@@ -40,13 +40,16 @@ const bits = (squares: readonly number[]): [low: number, high: number] => {
 };
 
 /** Moves the shape to the top left and sorts its squares in reading order. */
-const normalize = (squares: readonly Point[]): Point[] => {
+export const normalize = (squares: readonly Point[]): Point[] => {
   const left = Math.min(...squares.map(([x]) => x));
   const top = Math.min(...squares.map(([, y]) => y));
   return squares
     .map(([x, y]): Point => [x - left, y - top])
     .sort((a, b) => a[1] - b[1] || a[0] - b[0]);
 };
+
+/** Turns a shape a quarter clockwise. */
+export const turn = (shape: readonly Point[]): Point[] => normalize(shape.map(([x, y]) => [-y, x]));
 
 /** The different ways a piece can be turned. */
 const orientations = (squares: readonly Point[], side: Side) => {
@@ -56,7 +59,7 @@ const orientations = (squares: readonly Point[], side: Side) => {
     for (let i = 0; i < 4; i++) {
       const key = shape.join(' ');
       if (!found.has(key)) found.set(key, { shape, flipped });
-      shape = normalize(shape.map(([x, y]) => [-y, x]));
+      shape = turn(shape);
     }
   };
   if (side !== 'smooth') addTurns(squares, false);
@@ -65,7 +68,7 @@ const orientations = (squares: readonly Point[], side: Side) => {
 };
 
 /** Every placement on the empty board, listed under the first square that it covers. */
-const candidates = (side: Side): Candidate[][] => {
+export const candidates = (side: Side): Candidate[][] => {
   const bySquare: Candidate[][] = SQUARES.map(() => []);
   PIECES.forEach((piece, index) => {
     for (const { shape, flipped } of orientations(piece.squares, side)) {
@@ -86,8 +89,14 @@ const candidates = (side: Side): Candidate[][] => {
   return bySquare;
 };
 
-/** Finds every way to cover the board except the `open` squares, using each piece once. */
-export function solve(open: readonly number[], side: Side): Result {
+/** The squares of each piece that already lies on the board, in the order of PIECES. Null for the others. */
+export type Placed = readonly (readonly number[] | null)[];
+
+/**
+ * Finds every way to cover the board except the `open` squares, using each piece once.
+ * The solutions hold only the pieces that are not in `fixed`. Stops after `limit` solutions.
+ */
+export function solve(open: readonly number[], side: Side, fixed: Placed = [], limit = Infinity): Result {
   const bySquare = candidates(side);
   const solutions: Solution[] = [];
   const placed: Candidate[] = [];
@@ -111,9 +120,16 @@ export function solve(open: readonly number[], side: Side): Result {
       placed.push(c);
       fill(square + 1, low | c.low, high | c.high, used | (1 << c.piece));
       placed.pop();
+      if (total >= limit) return;
     }
   };
 
-  fill(0, ...bits(open), 0);
+  const used = fixed.reduce((mask, squares, piece) => (squares ? mask | (1 << piece) : mask), 0);
+  fill(0, ...bits([...open, ...fixed.flatMap((squares) => squares ?? [])]), used);
   return { total, solutions };
 }
+
+/** The pieces that make a board solvable again if any one of them is taken off. */
+export const blockers = (open: readonly number[], side: Side, fixed: Placed): number[] =>
+  fixed.flatMap((squares, piece) =>
+    squares && solve(open, side, fixed.map((other, i) => (i === piece ? null : other)), 1).total ? [piece] : []);

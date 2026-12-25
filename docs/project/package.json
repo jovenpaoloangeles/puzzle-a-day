@@ -7,7 +7,8 @@
     "dev": "vite",
     "build": "vite build",
     "lint": "eslint .",
-    "preview": "vite preview"
+    "preview": "vite preview",
+    "count": "esbuild scripts/count.ts --bundle --platform=node --outfile=node_modules/.cache/count.cjs --log-level=warning && node node_modules/.cache/count.cjs > src/solver/counts.json"
   },
   "dependencies": {
     "@fontsource-variable/rubik": "^5.3.1",

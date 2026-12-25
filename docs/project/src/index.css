@@ -10,6 +10,16 @@
     --soft: #6d584a;
     --line: #d9c7b7;
     --fill: #f6ece2;
+    --level-0: #dea869;
+    --level-0-ink: #1c1613;
+    --level-1: #cb8138;
+    --level-1-ink: #1c1613;
+    --level-2: #ab5a1c;
+    --level-2-ink: #ffffff;
+    --level-3: #823a0e;
+    --level-3-ink: #ffffff;
+    --level-4: #521e06;
+    --level-4-ink: #ffffff;
   }
 
   @media (prefers-color-scheme: dark) {
@@ -19,11 +29,22 @@
       --soft: #c9b3a1;
       --line: #57463a;
       --fill: #30251e;
+      --level-0: #7d4a20;
+      --level-0-ink: #ffffff;
+      --level-1: #a4602a;
+      --level-1-ink: #ffffff;
+      --level-2: #cc7f3b;
+      --level-2-ink: #1c1613;
+      --level-3: #eba96b;
+      --level-3-ink: #1c1613;
+      --level-4: #ffdfbf;
+      --level-4-ink: #1c1613;
     }
   }
 
   body {
     @apply bg-page font-sans text-ink;
+    overflow-x: clip;
   }
 
   :focus-visible {
@@ -62,4 +83,40 @@
     opacity: 0;
     transform: translateY(-3px);
   }
+}
+
+/* Outside the layers, because Tailwind would drop them: the code puts these names together. */
+.level-0 {
+  background: var(--level-0);
+  color: var(--level-0-ink);
+}
+
+.level-1 {
+  background: var(--level-1);
+  color: var(--level-1-ink);
+}
+
+.level-2 {
+  background: var(--level-2);
+  color: var(--level-2-ink);
+}
+
+.level-3 {
+  background: var(--level-3);
+  color: var(--level-3-ink);
+}
+
+.level-4 {
+  background: var(--level-4);
+  color: var(--level-4-ink);
+}
+
+.level-none {
+  border: 1px dashed var(--soft);
+}
+
+/* On the shapes, because touch-action does nothing on an SVG group. */
+.grab * {
+  cursor: grab;
+  touch-action: none;
 }
