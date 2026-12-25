@@ -8,6 +8,10 @@ on:
       - '.github/workflows/deploy-app.yml'
   workflow_dispatch: {}
 
+# Both deploy workflows push to gh-pages, so only one runs at a time.
+concurrency:
+  group: gh-pages-deploy
+
 jobs:
   test-and-deploy:
     runs-on: ubuntu-latest
