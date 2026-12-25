@@ -1,6 +1,7 @@
-import { render, screen, fireEvent } from '@testing-library/react';
+import { render, screen, fireEvent, within } from '@testing-library/react';
 import { describe, it, expect, vi, beforeEach } from 'vitest';
 import Header from './Header';
+import { YEARS } from '../utils/years';
 
 describe('Header Component', () => {
   const mockOnDateChange = vi.fn();
@@ -46,5 +47,14 @@ describe('Header Component', () => {
     expect(mockOnDateChange).toHaveBeenCalled();
     const callDate = mockOnDateChange.mock.calls[0][0];
     expect(callDate.getDate()).toBe(15);
+  });
+
+  it('offers every year with data, and changes to it', () => {
+    render(<Header title="Title" date={testDate} onDateChange={mockOnDateChange} />);
+
+    const yearSelect = screen.getByDisplayValue('2026');
+    expect(within(yearSelect).getAllByRole('option').map((o) => Number(o.textContent))).toEqual(YEARS);
+    fireEvent.change(yearSelect, { target: { value: '2027' } });
+    expect(mockOnDateChange.mock.calls[0][0]).toEqual(new Date(2027, 0, 30));
   });
 });

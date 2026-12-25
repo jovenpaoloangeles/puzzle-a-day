@@ -4,13 +4,13 @@ A web application that displays daily puzzle solutions for the "Puzzle-A-Day" bo
 
 ## 🎯 Features
 
-- **Pre-computed Solutions**: All puzzle solutions for 2025 are pre-generated using Python
+- **Pre-computed Solutions**: Puzzle solutions for 2026 (from January 30) and 2027 are pre-generated using Python
 - **Interactive UI**: React + TypeScript + Vite + Tailwind CSS
 - **Three Solution Modes**:
   - Rough Side Only (set1, no reflections)
   - With Reflections (set1, with reflections)
   - Smooth Side Only (set2, no reflections)
-- **Date Selection**: Navigate to any date in 2025
+- **Date Selection**: Navigate to any date in those years
 - **Efficient Data Loading**: Single consolidated JSON file for the entire year
 
 ## 🏗️ Architecture
@@ -165,16 +165,16 @@ puzzle-a-day-solutions/
 
 ### Adding New Years
 
-To add support for a new year (e.g., 2026):
+To add support for a new year (e.g., 2028). Every year needs its own data, because the weekday is part of the puzzle:
 
 1. Generate the data:
    ```powershell
-   uv run python generate_consolidated_json.py --year 2026 --output docs/project/public/data/puzzles_2026.json
+   uv run python generate_consolidated_json_ultra_fast.py --year 2028 --max-display 5 --output docs/project/public/data/puzzles_2028.json
    ```
 
-2. Update the React app to support the new year in `main.tsx`:
-   ```tsx
-   <PuzzleDataProvider year={2026}>
+2. Add the year to `YEARS` in `docs/project/src/utils/years.ts`:
+   ```ts
+   export const YEARS = [2028, 2027, 2026];
    ```
 
 ## 🧪 Testing

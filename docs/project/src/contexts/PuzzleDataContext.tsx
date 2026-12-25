@@ -38,12 +38,14 @@ const PuzzleDataContext = createContext<PuzzleDataContextType | undefined>(undef
 
 interface PuzzleDataProviderProps {
   children: ReactNode;
-  year?: number;
+  year: number;
 }
 
-export function PuzzleDataProvider({ children, year = 2025 }: PuzzleDataProviderProps) {
+export function PuzzleDataProvider({ children, year }: PuzzleDataProviderProps) {
   const [data, setData] = useState<Record<string, DailyData> | null>(null);
-  const [loading, setLoading] = useState(true);
+  // The year whose fetch has finished. Comparing it with `year` keeps "loading" true from the first render after a change.
+  const [loadedYear, setLoadedYear] = useState<number | null>(null);
+  const loading = loadedYear !== year;
   const [error, setError] = useState<string | null>(null);
 
   useEffect(() => {
@@ -51,7 +53,9 @@ export function PuzzleDataProvider({ children, year = 2025 }: PuzzleDataProvider
     const url = `${baseUrl}data/puzzles_${year}.json`;
     
     console.log(`Loading consolidated puzzle data from: ${url}`);
-    setLoading(true);
+    let stale = false; // set when the year changes before this fetch ends
+    setLoadedYear(null);
+    setData(null);
     setError(null);
 
     fetch(url)
@@ -63,15 +67,17 @@ export function PuzzleDataProvider({ children, year = 2025 }: PuzzleDataProvider
       })
       .then((jsonData: Record<string, DailyData>) => {
         console.log(`✅ Loaded ${Object.keys(jsonData).length} days of puzzle data`);
-        setData(jsonData);
+        if (!stale) setData(jsonData);
       })
       .catch(e => {
         console.error('❌ Error loading puzzle data:', e);
-        setError(e.message);
+        if (!stale) setError(e.message);
       })
       .finally(() => {
-        setLoading(false);
+        if (!stale) setLoadedYear(year);
       });
+
+    return () => { stale = true; };
   }, [year]);
 
   const getDataForDate = (date: Date): DailyData | null => {

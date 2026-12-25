@@ -1,4 +1,5 @@
-import React, { useState, useEffect } from 'react';
+import React from 'react';
+import { YEARS } from '../utils/years';
 
 interface HeaderProps {
   title: string;
@@ -17,7 +18,7 @@ const daysInMonth = (month: number, year: number) => {
 
 const Header: React.FC<HeaderProps> = ({ title, date, onDateChange }) => {
   // Controlled values
-  const selectedYear = 2026;
+  const selectedYear = date.getFullYear();
   const selectedMonth = date.getMonth();
   const selectedDay = date.getDate();
   const days = Array.from({ length: daysInMonth(selectedMonth, selectedYear) }, (_, i) => i + 1);
@@ -32,9 +33,10 @@ const Header: React.FC<HeaderProps> = ({ title, date, onDateChange }) => {
   const handleDayChange = (e: React.ChangeEvent<HTMLSelectElement>) => {
     onDateChange(new Date(selectedYear, selectedMonth, Number(e.target.value)));
   };
-  // Only 2025 allowed, but keep handler for future extensibility
   const handleYearChange = (e: React.ChangeEvent<HTMLSelectElement>) => {
-    onDateChange(new Date(Number(e.target.value), selectedMonth, selectedDay));
+    const newYear = Number(e.target.value);
+    // February 29 becomes February 28 in a year without it
+    onDateChange(new Date(newYear, selectedMonth, Math.min(selectedDay, daysInMonth(selectedMonth, newYear))));
   };
 
   return (
@@ -61,14 +63,15 @@ const Header: React.FC<HeaderProps> = ({ title, date, onDateChange }) => {
             <option key={day} value={day}>{day}</option>
           ))}
         </select>
-        {/* Year Dropdown (only 2026) */}
+        {/* Year Dropdown */}
         <select
           className="border rounded px-2 py-1 text-sm"
           value={selectedYear}
           onChange={handleYearChange}
         >
-          <option value={2026}>2026</option>
-          <option value={2025}>2025</option>
+          {YEARS.map(year => (
+            <option key={year} value={year}>{year}</option>
+          ))}
         </select>
       </div>
     </header>

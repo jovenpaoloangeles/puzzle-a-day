@@ -22,4 +22,9 @@ describe('SolutionModeCard Component', () => {
     const cells = screen.getAllByText('🟥');
     expect(cells.length).toBeGreaterThan(0);
   });
+
+  it('says so when the day has no solution', () => {
+    render(<SolutionModeCard label="Mode" solution={undefined} total={0} />);
+    expect(screen.getByText('No solution on this day')).toBeInTheDocument();
+  });
 });

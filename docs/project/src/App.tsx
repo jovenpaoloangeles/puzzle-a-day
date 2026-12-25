@@ -2,17 +2,17 @@ import { useState } from 'react';
 import Header from './components/Header';
 import PuzzleBoard from './components/PuzzleBoard';
 import SolutionModes from './components/SolutionModes';
-import { usePuzzleData } from './contexts/PuzzleDataContext';
+import { PuzzleDataProvider, usePuzzleData } from './contexts/PuzzleDataContext';
+import { defaultDate } from './utils/years';
 
 // PuzzlePiece shape is now handled directly in the PuzzlePiece component
 
-function App() {
-  const [selectedDate, setSelectedDate] = useState<Date>(() => {
-    const today = new Date();
-    // Default to today if it's 2026
-    if (today.getFullYear() === 2026) return today;
-    return new Date(2026, 0, 1); // Jan 1, 2026
-  });
+interface DayProps {
+  selectedDate: Date;
+  setSelectedDate: (date: Date) => void;
+}
+
+function PuzzleDay({ selectedDate, setSelectedDate }: DayProps) {
   const [selectedMode, setSelectedMode] = useState<number>(1); // 0:left, 1:center, 2:right
 
   // Get puzzle data from context
@@ -52,6 +52,11 @@ function App() {
   if (!data) {
     return (
       <div className="flex flex-col items-center justify-center min-h-[40vh] p-8">
+        <Header
+          title="Puzzle-A-Day Solution"
+          date={selectedDate}
+          onDateChange={setSelectedDate}
+        />
         <div className="text-xl text-red-600 font-semibold mb-2">
           No puzzle data found for this date.
         </div>
@@ -60,14 +65,7 @@ function App() {
         </div>
         <button
           className="bg-blue-600 hover:bg-blue-700 text-white px-4 py-2 rounded shadow"
-          onClick={() => {
-            const today = new Date();
-            if (today.getFullYear() === 2026) {
-              setSelectedDate(today);
-            } else {
-              setSelectedDate(new Date(2026, 0, 1));
-            }
-          }}
+          onClick={() => setSelectedDate(defaultDate())}
         >
           Reset to Today
         </button>
@@ -104,6 +102,16 @@ function App() {
         </div>
       </div>
     </div>
+  );
+}
+
+// The provider loads the data file of the chosen date's year.
+function App() {
+  const [selectedDate, setSelectedDate] = useState<Date>(() => defaultDate());
+  return (
+    <PuzzleDataProvider year={selectedDate.getFullYear()}>
+      <PuzzleDay selectedDate={selectedDate} setSelectedDate={setSelectedDate} />
+    </PuzzleDataProvider>
   );
 }
 
